@@ -464,9 +464,9 @@ in
           duration = "00:01:00";
         };
         shell_command.server_manual_sleep =
-          "sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
-        shell_command.server_tv_on = "sudo ${tvOn}/bin/server-tv-on";
-        shell_command.server_tv_off = "sudo ${tvOff}/bin/server-tv-off";
+          "/run/current-system/sw/bin/sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
+        shell_command.server_tv_on = "/run/current-system/sw/bin/sudo ${tvOn}/bin/server-tv-on";
+        shell_command.server_tv_off = "/run/current-system/sw/bin/sudo ${tvOff}/bin/server-tv-off";
         template = [{
           switch = [{
             name = "Телевизор";
