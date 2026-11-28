@@ -37,7 +37,7 @@ let
     name = "server-tv-on";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
+      exec runuser --login -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
         'kodi-send --action="CECActivateSource"'
     '';
   };
@@ -46,7 +46,7 @@ let
     name = "server-tv-off";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
+      exec runuser --login -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
         'kodi-send --action="CECStandby"'
     '';
   };
