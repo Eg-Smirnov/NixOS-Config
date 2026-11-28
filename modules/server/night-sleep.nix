@@ -70,7 +70,7 @@ in
   };
 
   security.sudo.extraRules = [{
-    users = [ "home-assistant" ];
+    users = [ "hass" ];
     commands = [{ command = "/run/current-system/sw/bin/systemctl start server-manual-sleep.service"; options = [ "NOPASSWD" ]; }];
   }];
 

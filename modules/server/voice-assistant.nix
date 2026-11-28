@@ -428,7 +428,7 @@ in
     systemd.services.server-voice-event-handler.enable = !cfg.lva.enable;
 
     security.sudo.extraRules = [{
-      users = [ "home-assistant" ];
+      users = [ "hass" ];
       commands = [
         { command = "${tvOn}/bin/server-tv-on"; options = [ "NOPASSWD" ]; }
         { command = "${tvOff}/bin/server-tv-off"; options = [ "NOPASSWD" ]; }
@@ -437,8 +437,8 @@ in
 
     systemd.services.home-assistant = {
       preStart = ''
-        install -d -o home-assistant -g home-assistant /var/lib/hass/custom_sentences/ru
-        install -o home-assistant -g home-assistant ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
+        install -d -o hass -g hass /var/lib/hass/custom_sentences/ru
+        install -o hass -g hass ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
       '';
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
