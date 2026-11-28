@@ -467,6 +467,15 @@ in
           "sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
         shell_command.server_tv_on = "sudo ${tvOn}/bin/server-tv-on";
         shell_command.server_tv_off = "sudo ${tvOff}/bin/server-tv-off";
+        switch = [{
+          platform = "command_line";
+          switches.server_tv = {
+            friendly_name = "Телевизор";
+            command_on = "sudo ${tvOn}/bin/server-tv-on";
+            command_off = "sudo ${tvOff}/bin/server-tv-off";
+            value_template = "{{ false }}";
+          };
+        }];
         script.server_request_sleep = {
           alias = "Request server sleep";
           sequence = [
