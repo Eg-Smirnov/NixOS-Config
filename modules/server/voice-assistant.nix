@@ -3,6 +3,15 @@
 let
   cfg = config.services.serverVoiceAssistant;
 
+  haMatcher = pkgs.runCommand "ha-matcher-custom-component" { } ''
+    mkdir -p $out/ha_matcher
+    cp ${./ha-matcher}/__init__.py $out/ha_matcher/__init__.py
+    cp ${./ha-matcher}/manifest.json $out/ha_matcher/manifest.json
+  '' // {
+    domain = "ha_matcher";
+    isHomeAssistantComponent = true;
+  };
+
   generateTone = pkgs.writeShellScript "server-voice-generate-tone" ''
     exec ${pkgs.python3}/bin/python3 - <<'PY'
     import math
@@ -470,6 +479,7 @@ in
       enable = true;
       openFirewall = false;
       extraComponents = [ "wyoming" ];
+      customComponents = [ haMatcher ];
       extraPackages = ps: [ ps.bleak-esphome ps.esphome-dashboard-api ];
       config = {
         homeassistant = {
@@ -477,6 +487,7 @@ in
           unit_system = "metric";
         };
         default_config = { };
+        ha_matcher = { };
         input_boolean.server_sleep_pending = {
           name = "Server sleep confirmation pending";
           initial = false;
