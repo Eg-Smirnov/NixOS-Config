@@ -40,7 +40,8 @@ let
       exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
         -i /persist/home/agent/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-        root@192.168.1.106 'kodi-send --action="CECActivateSource"'
+        root@192.168.1.106 'kodi-send --action="CECActivateSource"' \
+        2> >(logger -t server-tv-on)
     '';
   };
 
@@ -51,7 +52,8 @@ let
       exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
         -i /persist/home/agent/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-        root@192.168.1.106 'kodi-send --action="CECStandby"'
+        root@192.168.1.106 'kodi-send --action="CECStandby"' \
+        2> >(logger -t server-tv-off)
     '';
   };
 
