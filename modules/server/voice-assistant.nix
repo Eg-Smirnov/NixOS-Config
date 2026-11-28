@@ -37,8 +37,10 @@ let
     name = "server-tv-on";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser --login -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
-        'kodi-send --action="CECActivateSource"'
+      exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
+        -i /persist/home/agent/.ssh/id_ed25519 \
+        -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+        root@192.168.1.106 'kodi-send --action="CECActivateSource"'
     '';
   };
 
@@ -46,8 +48,10 @@ let
     name = "server-tv-off";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser --login -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
-        'kodi-send --action="CECStandby"'
+      exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
+        -i /persist/home/agent/.ssh/id_ed25519 \
+        -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+        root@192.168.1.106 'kodi-send --action="CECStandby"'
     '';
   };
 
