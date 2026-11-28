@@ -11,6 +11,8 @@ from homeassistant.components.conversation.models import (
     AbstractConversationAgent, ConversationInput, ConversationResult,
 )
 
+DOMAIN = "ha_matcher"
+
 COMMANDS = {
     "tv_on": ("включи телевизор", "shell_command.server_tv_on"),
     "tv_off": ("выключи телевизор", "shell_command.server_tv_off"),
@@ -50,5 +52,14 @@ class MatcherAgent(AbstractConversationAgent):
         return ConversationResult(response=response, conversation_id=user_input.conversation_id)
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    get_agent_manager(hass).async_set_agent("ha_matcher", MatcherAgent(hass))
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry) -> bool:
+    get_agent_manager(hass).async_set_agent(entry.entry_id, MatcherAgent(hass))
+    return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry) -> bool:
+    get_agent_manager(hass).async_unset_agent(entry.entry_id)
     return True

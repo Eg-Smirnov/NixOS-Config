@@ -6,6 +6,7 @@ let
   haMatcher = pkgs.runCommand "ha-matcher-custom-component" { } ''
     mkdir -p $out/ha_matcher
     cp ${./ha-matcher}/__init__.py $out/ha_matcher/__init__.py
+    cp ${./ha-matcher}/config_flow.py $out/ha_matcher/config_flow.py
     cp ${./ha-matcher}/manifest.json $out/ha_matcher/manifest.json
   '' // {
     domain = "ha_matcher";
