@@ -23,6 +23,24 @@ let
     exec ${pkgs.alsa-utils}/bin/aplay -D ${lib.escapeShellArg cfg.playbackDevice} ${cfg.toneFile}
   '';
 
+  tvOn = pkgs.writeShellApplication {
+    name = "server-tv-on";
+    runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
+    text = ''
+      exec runuser -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
+        'kodi-send --action="CECActivateSource"'
+    '';
+  };
+
+  tvOff = pkgs.writeShellApplication {
+    name = "server-tv-off";
+    runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
+    text = ''
+      exec runuser -u agent -- ssh -o StrictHostKeyChecking=accept-new root@192.168.1.106 \
+        'kodi-send --action="CECStandby"'
+    '';
+  };
+
   eventHandler = pkgs.writers.writePython3Bin "server-voice-event-handler" {
     libraries = [
       pkgs.python313Packages.faster-whisper
@@ -387,6 +405,14 @@ in
     systemd.services.server-voice-satellite.enable = !cfg.lva.enable;
     systemd.services.server-voice-event-handler.enable = !cfg.lva.enable;
 
+    security.sudo.extraRules = [{
+      users = [ "home-assistant" ];
+      commands = [
+        { command = "${tvOn}/bin/server-tv-on"; options = [ "NOPASSWD" ]; }
+        { command = "${tvOff}/bin/server-tv-off"; options = [ "NOPASSWD" ]; }
+      ];
+    }];
+
     systemd.services.home-assistant = {
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
@@ -413,6 +439,8 @@ in
         };
         shell_command.server_manual_sleep =
           "sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
+        shell_command.server_tv_on = "sudo ${tvOn}/bin/server-tv-on";
+        shell_command.server_tv_off = "sudo ${tvOff}/bin/server-tv-off";
         script.server_request_sleep = {
           alias = "Request server sleep";
           sequence = [
@@ -436,6 +464,8 @@ in
         conversation.intents = {
           ServerSleep = [ "крепкий сон" ];
           ConfirmServerSleep = [ "да" ];
+          TurnOnServerTv = [ "включи телевизор" "включи телек" ];
+          TurnOffServerTv = [ "выключи телевизор" "выключи телек" ];
         };
         automation = [{
           alias = "Expire server sleep confirmation";
@@ -443,6 +473,14 @@ in
           action = [{ service = "input_boolean.turn_off"; target.entity_id = "input_boolean.server_sleep_pending"; }];
         }];
         intent_script = {
+          TurnOnServerTv = {
+            speech.text = "Включаю телевизор";
+            action = [{ service = "shell_command.server_tv_on"; }];
+          };
+          TurnOffServerTv = {
+            speech.text = "Выключаю телевизор";
+            action = [{ service = "shell_command.server_tv_off"; }];
+          };
           ServerSleep = {
             speech.text = "Усыпить сервер?";
             action = [{ service = "script.server_request_sleep"; }];
