@@ -41,6 +41,28 @@ let
     '';
   };
 
+  customSentencesRu = pkgs.writeText "server-voice-custom-sentences-ru.yaml" ''
+    intents:
+      TurnOnServerTv:
+        data:
+          - sentences:
+              - "включи телевизор"
+              - "включи телек"
+      TurnOffServerTv:
+        data:
+          - sentences:
+              - "выключи телевизор"
+              - "выключи телек"
+      ServerSleep:
+        data:
+          - sentences:
+              - "крепкий сон"
+      ConfirmServerSleep:
+        data:
+          - sentences:
+              - "да"
+  '';
+
   eventHandler = pkgs.writers.writePython3Bin "server-voice-event-handler" {
     libraries = [
       pkgs.python313Packages.faster-whisper
@@ -414,6 +436,10 @@ in
     }];
 
     systemd.services.home-assistant = {
+      preStart = ''
+        install -d -o home-assistant -g home-assistant /var/lib/hass/custom_sentences/ru
+        install -o home-assistant -g home-assistant ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
+      '';
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
