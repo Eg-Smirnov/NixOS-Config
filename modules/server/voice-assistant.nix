@@ -437,8 +437,8 @@ in
 
     systemd.services.home-assistant = {
       preStart = ''
-        install -d -o hass -g hass /var/lib/hass/custom_sentences/ru
-        install -o hass -g hass ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
+        install -d /var/lib/hass/custom_sentences/ru
+        cp ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
       '';
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
