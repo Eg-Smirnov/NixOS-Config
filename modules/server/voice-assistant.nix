@@ -37,11 +37,16 @@ let
     name = "server-tv-on";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
+      tmp=$(mktemp)
+      trap 'rm -f "$tmp"' EXIT
+      if ! runuser --login -u agent -- env HOME=/persist/home/agent ssh \
         -i /persist/home/agent/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-        root@192.168.1.106 'kodi-send --action="CECActivateSource"' \
-        2> >(${pkgs.util-linux}/bin/logger -t server-tv-on)
+        root@192.168.1.106 'kodi-send --action="CECActivateSource"' >"$tmp" 2>&1; then
+        ${pkgs.util-linux}/bin/logger -t server-tv-on <"$tmp"
+        cat "$tmp" >&2
+        exit 1
+      fi
     '';
   };
 
@@ -49,11 +54,16 @@ let
     name = "server-tv-off";
     runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
     text = ''
-      exec runuser --login -u agent -- env HOME=/persist/home/agent ssh \
+      tmp=$(mktemp)
+      trap 'rm -f "$tmp"' EXIT
+      if ! runuser --login -u agent -- env HOME=/persist/home/agent ssh \
         -i /persist/home/agent/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-        root@192.168.1.106 'kodi-send --action="CECStandby"' \
-        2> >(${pkgs.util-linux}/bin/logger -t server-tv-off)
+        root@192.168.1.106 'kodi-send --action="CECStandby"' >"$tmp" 2>&1; then
+        ${pkgs.util-linux}/bin/logger -t server-tv-off <"$tmp"
+        cat "$tmp" >&2
+        exit 1
+      fi
     '';
   };
 
