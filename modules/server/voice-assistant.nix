@@ -39,9 +39,10 @@ let
     text = ''
       tmp=$(mktemp)
       trap 'rm -f "$tmp"' EXIT
-      if ! runuser --login -u agent -- env HOME=/persist/home/agent ssh \
-        -i /persist/home/agent/.ssh/id_ed25519 \
+      if ! ssh \
+        -i /var/lib/hass/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+        -o UserKnownHostsFile=/var/lib/hass/.ssh/known_hosts \
         root@192.168.1.106 'kodi-send --action="CECActivateSource"' >"$tmp" 2>&1; then
         ${pkgs.util-linux}/bin/logger -t server-tv-on <"$tmp"
         cat "$tmp" >&2
@@ -56,9 +57,10 @@ let
     text = ''
       tmp=$(mktemp)
       trap 'rm -f "$tmp"' EXIT
-      if ! runuser --login -u agent -- env HOME=/persist/home/agent ssh \
-        -i /persist/home/agent/.ssh/id_ed25519 \
+      if ! ssh \
+        -i /var/lib/hass/.ssh/id_ed25519 \
         -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+        -o UserKnownHostsFile=/var/lib/hass/.ssh/known_hosts \
         root@192.168.1.106 'kodi-send --action="CECStandby"' >"$tmp" 2>&1; then
         ${pkgs.util-linux}/bin/logger -t server-tv-off <"$tmp"
         cat "$tmp" >&2
@@ -474,16 +476,9 @@ in
     systemd.services.server-voice-satellite.enable = !cfg.lva.enable;
     systemd.services.server-voice-event-handler.enable = !cfg.lva.enable;
 
-    security.sudo.extraRules = [{
-      users = [ "hass" ];
-      commands = [
-        { command = "${tvOn}/bin/server-tv-on"; options = [ "NOPASSWD" ]; }
-        { command = "${tvOff}/bin/server-tv-off"; options = [ "NOPASSWD" ]; }
-      ];
-    }];
-
     systemd.services.home-assistant = {
       preStart = ''
+        install -d -o hass -g hass -m 0700 /var/lib/hass/.ssh
         install -d /var/lib/hass/custom_sentences/ru
         cp ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
       '';
@@ -514,8 +509,8 @@ in
         };
         shell_command.server_manual_sleep =
           "/run/current-system/sw/bin/sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
-        shell_command.server_tv_on = "/run/current-system/sw/bin/sudo ${tvOn}/bin/server-tv-on";
-        shell_command.server_tv_off = "/run/current-system/sw/bin/sudo ${tvOff}/bin/server-tv-off";
+        shell_command.server_tv_on = "${tvOn}/bin/server-tv-on";
+        shell_command.server_tv_off = "${tvOff}/bin/server-tv-off";
         template = [{
           switch = [{
             name = "Телевизор";
