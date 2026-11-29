@@ -259,6 +259,9 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Bluetooth and Google Translate are not used by this voice setup.
+    hardware.bluetooth.enable = false;
+
     assertions = [
       {
         assertion = cfg.wakeWord != "";
