@@ -478,7 +478,6 @@ in
 
     systemd.services.home-assistant = {
       preStart = ''
-        install -d -o hass -g hass -m 0700 /var/lib/hass/.ssh
         install -d /var/lib/hass/custom_sentences/ru
         cp ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
       '';
