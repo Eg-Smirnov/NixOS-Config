@@ -50,6 +50,11 @@
       "name": "tablet",
       "public_key": "0e3fvF6yCnYywR1UuPZwr3iarbOS/Zl15qihVpd+awI=",
       "address": "10.201.0.6/32"
+    },
+    {
+      "name": "kate_comp",
+      "public_key": "xGcEP9sxhB0SDP0ljEnpOLbafVqflOuOE8AQ2Wp1wVA=",
+      "address": "10.201.0.7/32"
     }
   ]
 }
