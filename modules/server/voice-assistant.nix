@@ -256,6 +256,12 @@ in
     };
 
     lva.enable = lib.mkEnableOption "Linux Voice Assistant Home Assistant satellite";
+
+    servicesEnable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Run the local voice assistant services (packages remain installed when disabled).";
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -475,9 +481,11 @@ in
       };
     };
 
-    systemd.services.server-voice-openwakeword.enable = !cfg.lva.enable;
-    systemd.services.server-voice-satellite.enable = !cfg.lva.enable;
-    systemd.services.server-voice-event-handler.enable = !cfg.lva.enable;
+    systemd.services.server-voice-openwakeword.enable = cfg.servicesEnable && !cfg.lva.enable;
+    systemd.services.server-voice-satellite.enable = cfg.servicesEnable && !cfg.lva.enable;
+    systemd.services.server-voice-event-handler.enable = cfg.servicesEnable && !cfg.lva.enable;
+    systemd.services.server-voice-whisper.enable = cfg.servicesEnable;
+    systemd.services.server-voice-piper.enable = cfg.servicesEnable;
 
     systemd.services.home-assistant = {
       preStart = ''
