@@ -21,6 +21,7 @@
     ../../modules/common/programs/git.nix
 
     ../../modules/server/media.nix
+    ../../modules/server/media-storage.nix
     ../../modules/server/torrent
     ../../modules/server/arrs/sonarr.nix
     ../../modules/server/arrs/radarr.nix
