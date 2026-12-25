@@ -69,6 +69,18 @@ let
     '';
   };
 
+  musicOn = pkgs.writeShellApplication {
+    name = "server-music-on";
+    runtimeInputs = [ pkgs.openssh pkgs.util-linux ];
+    text = ''
+      ssh -i /var/lib/hass/.ssh/id_ed25519 -o BatchMode=yes \
+        -o StrictHostKeyChecking=accept-new \
+        -o UserKnownHostsFile=/var/lib/hass/.ssh/known_hosts \
+        root@192.168.1.106 \
+        'kodi-send --action="RunScript(special://home/addons/plugin.yandex-music/service.py,radio,dashboard,onyourwave)"'
+    '';
+  };
+
   customSentencesRu = pkgs.writeText "server-voice-custom-sentences-ru.yaml" ''
     intents:
       TurnOnServerTv:
@@ -91,6 +103,13 @@ let
               - "выключить телек"
               - "выключите телек"
               - "выключите визу"
+      StartServerMusic:
+        data:
+          - sentences:
+              - "включи музыку"
+              - "запусти музыку"
+              - "включи яндекс музыку"
+              - "запусти яндекс музыку"
       ServerSleep:
         data:
           - sentences:
@@ -523,6 +542,7 @@ in
           "/run/current-system/sw/bin/sudo /run/current-system/sw/bin/systemctl start server-manual-sleep.service";
         shell_command.server_tv_on = "${tvOn}/bin/server-tv-on";
         shell_command.server_tv_off = "${tvOff}/bin/server-tv-off";
+        shell_command.server_music_on = "${musicOn}/bin/server-music-on";
         template = [{
           switch = [{
             name = "Телевизор";
@@ -557,6 +577,7 @@ in
           ConfirmServerSleep = [ "да" ];
           TurnOnServerTv = [ "включи телевизор" "включи телек" ];
           TurnOffServerTv = [ "выключи телевизор" "выключи телек" ];
+          StartServerMusic = [ "включи музыку" "запусти музыку" "включи яндекс музыку" "запусти яндекс музыку" ];
         };
         automation = [{
           alias = "Expire server sleep confirmation";
@@ -571,6 +592,10 @@ in
           TurnOffServerTv = {
             speech.text = "Выключаю телевизор";
             action = [{ service = "shell_command.server_tv_off"; }];
+          };
+          StartServerMusic = {
+            speech.text = "Включаю музыку";
+            action = [{ service = "shell_command.server_music_on"; }];
           };
           ServerSleep = {
             speech.text = "Усыпить сервер?";
