@@ -644,7 +644,6 @@ in
           TurnOnServerTv = [ "включи телевизор" "включи телек" ];
           TurnOffServerTv = [ "выключи телевизор" "выключи телек" ];
           StartServerMusic = [ "включи музыку" "запусти музыку" "включи яндекс музыку" "запусти яндекс музыку" ];
-          PlayJellyfin = [ "поставь {title}" "включи фильм {title}" "включи сериал {title}" ];
         };
         automation = [{
           alias = "Expire server sleep confirmation";
