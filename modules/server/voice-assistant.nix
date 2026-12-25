@@ -501,7 +501,7 @@ in
       enable = true;
       openFirewall = false;
       extraComponents = [ "wyoming" ];
-      customComponents = [ haMatcher ];
+      customComponents = [ ];
       extraPackages = ps: [ ps.bleak-esphome ps.esphome-dashboard-api ];
       config = {
         homeassistant = {

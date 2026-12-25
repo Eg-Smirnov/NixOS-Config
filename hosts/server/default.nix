@@ -37,9 +37,7 @@
 
   services.serverVoiceAssistant = {
     enable = true;
-    # Keep voice-assistant packages and models installed, but stop all runtime services
-    # until a better microphone is available.
-    servicesEnable = false;
-    lva.enable = false;
+    servicesEnable = true;
+    lva.enable = true;
   };
 }
