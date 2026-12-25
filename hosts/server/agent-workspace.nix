@@ -19,7 +19,7 @@ in
     home = "/persist/home/agent";
     homeMode = "0700";
     createHome = true;
-    extraGroups = [ "systemd-journal" ];
+    extraGroups = [ "systemd-journal" "hass" "media" ];
 
     packages = with pkgs; [
       codex

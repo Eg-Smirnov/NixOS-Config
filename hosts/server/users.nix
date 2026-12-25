@@ -8,6 +8,7 @@
     description = "server";
     extraGroups = [ "networkmanager" "wheel" ];
     packages = with pkgs; [
+      tmux
     ];
   };
 }
