@@ -81,6 +81,65 @@ let
     '';
   };
 
+  playJellyfinScript = pkgs.writeText "server-play-jellyfin.py" ''
+    import difflib
+    import json
+    import pathlib
+    import subprocess
+    import sys
+    import time
+    import urllib.parse
+    import urllib.request
+
+    if len(sys.argv) != 2 or not sys.argv[1].strip():
+        raise SystemExit("A Jellyfin title is required")
+    title = sys.argv[1].strip()
+    token = pathlib.Path("${config.sops.secrets.jellyfin_api_sleep.path}").read_text().strip()
+    headers = {"X-Emby-Token": token}
+
+    def get(path, params=None):
+        query = urllib.parse.urlencode(params or {})
+        url = "http://127.0.0.1:8096" + path + ("?" + query if query else "")
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as response:
+            return json.load(response)
+
+    def normalize(value):
+        return " ".join(value.casefold().replace("ё", "е").split())
+
+    items = get("/Items", {"Recursive": "true", "IncludeItemTypes": "Movie,Series", "Fields": "Name,OriginalTitle", "Limit": "10000"}).get("Items", [])
+    query = normalize(title)
+    candidates = []
+    for item in items:
+        names = [item.get("Name", ""), item.get("OriginalTitle", "")]
+        score = max(difflib.SequenceMatcher(None, query, normalize(name)).ratio() for name in names if name)
+        candidates.append((score, item))
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    if not candidates or candidates[0][0] < 0.62:
+        raise SystemExit(f"Jellyfin item not found: {title}")
+    score, item = candidates[0]
+    item_id = item["Id"]
+    if item.get("Type") == "Series":
+        episodes = get(f"/Shows/{item_id}/Episodes", {"Limit": "1", "Fields": "MediaSources"}).get("Items", [])
+        if not episodes:
+            raise SystemExit(f"No episodes found for: {item.get('Name', title)}")
+        item_id = episodes[0]["Id"]
+    stream_url = "http://127.0.0.1:8096/Videos/" + urllib.parse.quote(item_id) + "/stream?Static=true&api_key=" + urllib.parse.quote(token)
+    ssh = ["ssh", "-i", "/var/lib/hass/.ssh/id_ed25519", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "UserKnownHostsFile=/var/lib/hass/.ssh/known_hosts", "root@192.168.1.106"]
+    subprocess.run(ssh + ['kodi-send --action="CECActivateSource"'], check=True)
+    time.sleep(3)
+    kodi_command = 'kodi-send --action="PlayMedia(' + stream_url + ')"'
+    subprocess.run(ssh + [kodi_command], check=True)
+    print(f"Playing {item.get('Name', title)} ({score:.0%})")
+  '';
+
+  playJellyfin = pkgs.writeShellApplication {
+    name = "server-play-jellyfin";
+    runtimeInputs = [ pkgs.openssh pkgs.python3 ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${playJellyfinScript} "$@"
+    '';
+  };
+
   customSentencesRu = pkgs.writeText "server-voice-custom-sentences-ru.yaml" ''
     intents:
       TurnOnServerTv:
@@ -103,6 +162,12 @@ let
               - "выключить телек"
               - "выключите телек"
               - "выключите визу"
+      PlayJellyfin:
+        data:
+          - sentences:
+              - "поставь {title}"
+              - "включи фильм {title}"
+              - "включи сериал {title}"
       StartServerMusic:
         data:
           - sentences:
@@ -543,6 +608,7 @@ in
         shell_command.server_tv_on = "${tvOn}/bin/server-tv-on";
         shell_command.server_tv_off = "${tvOff}/bin/server-tv-off";
         shell_command.server_music_on = "${musicOn}/bin/server-music-on";
+        shell_command.server_play_jellyfin = "${playJellyfin}/bin/server-play-jellyfin '{{ slots.title }}'";
         template = [{
           switch = [{
             name = "Телевизор";
@@ -578,6 +644,7 @@ in
           TurnOnServerTv = [ "включи телевизор" "включи телек" ];
           TurnOffServerTv = [ "выключи телевизор" "выключи телек" ];
           StartServerMusic = [ "включи музыку" "запусти музыку" "включи яндекс музыку" "запусти яндекс музыку" ];
+          PlayJellyfin = [ "поставь {title}" "включи фильм {title}" "включи сериал {title}" ];
         };
         automation = [{
           alias = "Expire server sleep confirmation";
@@ -596,6 +663,10 @@ in
           StartServerMusic = {
             speech.text = "Включаю музыку";
             action = [{ service = "shell_command.server_music_on"; }];
+          };
+          PlayJellyfin = {
+            speech.text = "Ищу в медиатеке";
+            action = [{ service = "shell_command.server_play_jellyfin"; }];
           };
           ServerSleep = {
             speech.text = "Усыпить сервер?";

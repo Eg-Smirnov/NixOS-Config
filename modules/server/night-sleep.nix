@@ -55,7 +55,8 @@ in
 {
   sops.secrets.jellyfin_api_sleep = {
     owner = "root";
-    mode = "0400";
+    group = "hass";
+    mode = "0440";
   };
 
   systemd.services.server-manual-sleep = {
