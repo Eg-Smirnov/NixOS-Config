@@ -123,7 +123,7 @@ let
         if not episodes:
             raise SystemExit(f"No episodes found for: {item.get('Name', title)}")
         item_id = episodes[0]["Id"]
-    stream_url = "http://127.0.0.1:8096/Videos/" + urllib.parse.quote(item_id) + "/stream?Static=true&api_key=" + urllib.parse.quote(token)
+    stream_url = "http://192.168.1.104:8096/Videos/" + urllib.parse.quote(item_id) + "/stream?Static=true&api_key=" + urllib.parse.quote(token)
     ssh = ["ssh", "-i", "/var/lib/hass/.ssh/id_ed25519", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new", "-o", "UserKnownHostsFile=/var/lib/hass/.ssh/known_hosts", "root@192.168.1.106"]
     subprocess.run(ssh + ['kodi-send --action="CECActivateSource"'], check=True)
     time.sleep(3)
