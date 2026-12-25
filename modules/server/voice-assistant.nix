@@ -611,7 +611,7 @@ in
         shell_command.server_tv_on = "${tvOn}/bin/server-tv-on";
         shell_command.server_tv_off = "${tvOff}/bin/server-tv-off";
         shell_command.server_music_on = "${musicOn}/bin/server-music-on";
-        shell_command.server_play_jellyfin = "${playJellyfin}/bin/server-play-jellyfin '{{ slots.title }}'";
+        shell_command.server_play_jellyfin = "${playJellyfin}/bin/server-play-jellyfin '{{ title }}'";
         template = [{
           switch = [{
             name = "Телевизор";
@@ -668,7 +668,10 @@ in
           };
           PlayJellyfin = {
             speech.text = "Ищу в медиатеке";
-            action = [{ service = "shell_command.server_play_jellyfin"; }];
+            action = [{
+              service = "shell_command.server_play_jellyfin";
+              data.title = "{{ title }}";
+            }];
           };
           ServerSleep = {
             speech.text = "Усыпить сервер?";
