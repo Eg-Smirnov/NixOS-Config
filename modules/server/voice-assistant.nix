@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, nixpkgs-ha, ... }:
 
 let
   cfg = config.services.serverVoiceAssistant;
@@ -498,6 +498,7 @@ in
     };
 
     services.home-assistant = {
+      package = (import nixpkgs-ha { system = pkgs.system; }).home-assistant;
       enable = true;
       openFirewall = false;
       extraComponents = [ "wyoming" ];

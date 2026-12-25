@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-ha.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     impermanence = {
       url = "github:nix-community/impermanence";
@@ -31,14 +32,14 @@
     };
   };
 
-  outputs = { self, nixpkgs, impermanence, disko, sops-nix, secrets, nixos-wsl }: {
+  outputs = { self, nixpkgs, nixpkgs-ha, impermanence, disko, sops-nix, secrets, nixos-wsl }: {
     nixosConfigurations = {
       server = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
         specialArgs = {
           infrastructure = import ./hosts/server/infrastructure.nix;
-          inherit secrets;
+          inherit secrets nixpkgs-ha;
         };
         
         modules = [
