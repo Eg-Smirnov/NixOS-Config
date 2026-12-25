@@ -489,6 +489,8 @@ in
 
     systemd.services.home-assistant = {
       preStart = ''
+        chgrp -R hass /var/lib/hass
+        chmod -R g+rwX /var/lib/hass
         install -d /var/lib/hass/custom_sentences/ru
         cp ${customSentencesRu} /var/lib/hass/custom_sentences/ru/server-voice.yaml
       '';
