@@ -168,6 +168,9 @@ let
               - "поставь {title}"
               - "включи фильм {title}"
               - "включи сериал {title}"
+            lists:
+              title:
+                wildcard: true
       StartServerMusic:
         data:
           - sentences:
