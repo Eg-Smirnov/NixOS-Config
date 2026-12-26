@@ -2,12 +2,9 @@
 
 let
   rebuild = pkgs.writeShellScriptBin "rebuild" ''
-    repo="$(git rev-parse --show-toplevel 2>/dev/null)"
-    if [ -z "$repo" ] || [ ! -f "$repo/flake.nix" ]; then
-      repo="$HOME/NixOS-Config"
-    fi
-    if [ ! -f "$repo/flake.nix" ]; then
-      echo "rebuild: NixOS-Config checkout not found" >&2
+    repo="/persist/home/agent/repos/NixOS-Config"
+    if ! sudo test -f "$repo/flake.nix"; then
+      echo "rebuild: agent checkout not found at $repo" >&2
       exit 1
     fi
     echo "rebuild: using local checkout $repo" >&2
