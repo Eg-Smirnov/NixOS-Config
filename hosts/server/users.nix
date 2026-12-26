@@ -3,12 +3,13 @@
 let
   rebuild = pkgs.writeShellScriptBin "rebuild" ''
     repo="$(git rev-parse --show-toplevel 2>/dev/null)"
-    if [ "$repo" != "/persist/home/agent/repos/NixOS-Config" ]; then
-      echo "rebuild: run this command from /persist/home/agent/repos/NixOS-Config" >&2
+    if [ -z "$repo" ] || [ ! -f "$repo/flake.nix" ]; then
+      echo "rebuild: run this command from a NixOS-Config checkout" >&2
       exit 1
     fi
+    echo "rebuild: using local checkout $repo" >&2
     exec sudo /run/current-system/sw/bin/nixos-rebuild switch \
-      --flake /persist/home/agent/repos/NixOS-Config#server
+      --flake "$repo#server"
   '';
 in
 {
