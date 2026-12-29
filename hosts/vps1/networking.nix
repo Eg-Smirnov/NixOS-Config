@@ -8,6 +8,10 @@
       address = "103.71.20.103";
       prefixLength = 24;
     }
+    {
+      address = "185.103.109.31";
+      prefixLength = 24;
+    }
   ];
 
   networking.defaultGateway = "103.71.20.1";
